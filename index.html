@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DoNotClick</title>
+<title>Extraction</title>
 
 <style>
 body {
@@ -19,14 +19,12 @@ body {
     animation: flicker 0.15s infinite;
 }
 
-/* Flicker */
 @keyframes flicker {
     0% { opacity: 1; }
     50% { opacity: 0.95; }
     100% { opacity: 1; }
 }
 
-/* Scanlines */
 body::after {
     content: "";
     position: absolute;
@@ -48,9 +46,9 @@ body::after {
     border: 2px solid #00ffcc;
     box-shadow: 0 0 30px #00ffcc;
     background: rgba(0,0,0,0.85);
+    position: relative;
 }
 
-/* Glitch text */
 .glitch {
     font-size: 2rem;
     animation: glitch 0.5s infinite;
@@ -63,13 +61,11 @@ body::after {
     75% { text-shadow: -3px 3px red; }
 }
 
-/* Fake IP */
 .ip {
     margin-top: 10px;
     color: #ff4444;
 }
 
-/* Progress */
 .bar {
     margin-top: 20px;
     width: 100%;
@@ -88,7 +84,6 @@ body::after {
     to { width: 100%; }
 }
 
-/* Logs */
 .logs {
     margin-top: 15px;
     text-align: left;
@@ -97,26 +92,60 @@ body::after {
     font-size: 0.9rem;
 }
 
-/* Button */
-a {
-    display: inline-block;
-    margin-top: 25px;
-    padding: 10px 25px;
-    background: #00ffcc;
-    color: black;
-    text-decoration: none;
-    border-radius: 20px;
+/* Floating stop button */
+#stopBtn {
+    margin-top: 20px;
+    padding: 10px 24px;
+    background: transparent;
+    color: #ff4444;
+    border: 2px solid #ff4444;
+    font-family: "Courier New", monospace;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 0 10px #ff4444;
+    transition: transform 0.1s;
+    position: relative;
 }
 
-/* Shake effect */
-.shake {
-    animation: shake 0.2s infinite;
+#stopBtn:hover {
+    background: rgba(255,68,68,0.1);
 }
 
-@keyframes shake {
-    0% { transform: translate(1px, 1px); }
-    50% { transform: translate(-1px, -1px); }
-    100% { transform: translate(1px, -1px); }
+/* Completion overlay */
+#doneScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: #00ffcc;
+    font-family: "Courier New", monospace;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    animation: flicker 0.15s infinite;
+}
+
+#doneScreen h1 {
+    font-size: 3rem;
+    animation: glitch 0.5s infinite;
+    text-align: center;
+    padding: 0 20px;
+}
+
+#doneScreen p {
+    color: #ff4444;
+    font-size: 1.1rem;
+    margin-top: 20px;
+}
+
+@keyframes revealText {
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+#doneScreen h1 {
+    animation: glitch 0.5s infinite, revealText 1s ease forwards;
 }
 </style>
 </head>
@@ -131,16 +160,22 @@ a {
     <div class="ip" id="ip"></div>
 
     <div class="bar">
-        <div class="progress"></div>
+        <div class="progress" id="progress"></div>
     </div>
 
     <div class="logs" id="logs"></div>
 
-    <a href="#" onclick="goFull()">DoNotClick</a>
+    <button id="stopBtn" onmouseenter="floatAway(this)">[ STOP EXTRACTION ]</button>
+</div>
+
+<!-- Completion screen -->
+<div id="doneScreen">
+    <h1>😈 I have all your dirty secrets 😈</h1>
+    <p>Extraction complete. It's too late.</p>
 </div>
 
 <script>
-// Fake IP generator (clearly random)
+// Fake IP generator
 function randomIP() {
     return Array(4).fill(0).map(() => Math.floor(Math.random()*255)).join(".");
 }
@@ -168,13 +203,25 @@ function addLog() {
 }
 addLog();
 
-// Fullscreen + shake
-function goFull() {
-    document.body.requestFullscreen().catch(()=>{});
-    document.getElementById("box").classList.add("shake");
+// Detect when progress bar finishes (8s)
+setTimeout(() => {
+    const done = document.getElementById("doneScreen");
+    done.style.display = "flex";
+}, 8000);
 
-    let audio = new Audio("https://www.soundjay.com/button/beep-10.wav");
-    audio.play();
+// Floating button logic
+function floatAway(btn) {
+    const padding = 60;
+    const maxX = window.innerWidth - btn.offsetWidth - padding;
+    const maxY = window.innerHeight - btn.offsetHeight - padding;
+    const newX = Math.floor(Math.random() * maxX) + padding / 2;
+    const newY = Math.floor(Math.random() * maxY) + padding / 2;
+
+    btn.style.position = "fixed";
+    btn.style.left = newX + "px";
+    btn.style.top = newY + "px";
+    btn.style.margin = "0";
+    btn.style.zIndex = "998";
 }
 </script>
 
